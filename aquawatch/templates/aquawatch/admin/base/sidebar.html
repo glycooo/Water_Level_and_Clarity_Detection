@@ -1,0 +1,189 @@
+{% load static %}
+<style>
+  .main-sidebar .nav-link,
+  .main-sidebar .nav-link p,
+  .main-sidebar .nav-link i,
+  .main-sidebar .nav-link:hover,
+  .main-sidebar .nav-link:hover p,
+  .main-sidebar .nav-link:hover i,
+  .main-sidebar .nav-link.active,
+  .main-sidebar .nav-link.active p,
+  .main-sidebar .nav-link.active i {
+    color: #fff !important;
+  }
+  .main-sidebar .brand-link {
+    color: #fff !important;
+  }
+  .main-sidebar .user-panel .info a {
+    color: #fff !important;
+  }
+  .main-sidebar .nav-link.active {
+    background: linear-gradient(135deg, #0b3879 0%, #3866c2 50%, #71b3ff 100%) !important;
+  }
+  .main-sidebar .nav-link:hover {
+    background: rgba(56, 102, 194, 0.2) !important;
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function loadPage(url, push = true) {
+    fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+      .then(response => {
+        if (!response.ok) {
+          // fallback to full reload on error
+          window.location.href = url;
+          return;
+        }
+        return response.text();
+      })
+      .then(html => {
+        if (!html) return;
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newContent = doc.querySelector('.content-wrapper');
+        if (newContent) {
+          document.querySelector('.content-wrapper').innerHTML = newContent.innerHTML;
+          // Run page-specific init after content load
+          if (window.pageInit) {
+            window.pageInit();
+          }
+          // Update active nav links
+          document.querySelectorAll('.nav-link').forEach(l => {
+            if (l.getAttribute('href') === url) {
+              l.classList.add('active');
+            } else {
+              l.classList.remove('active');
+            }
+          });
+          if (push) {
+            history.pushState({url: url}, '', url);
+          }
+        } else {
+          // fallback full reload if content-wrapper not found
+          window.location.href = url;
+        }
+      })
+      .catch(() => {
+        window.location.href = url;
+      });
+  }
+
+  document.querySelectorAll('.nav-link').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      // Exclude logo link (brand-link) from AJAX navigation to force full page reload
+      if (link.classList.contains('brand-link')) {
+        return; // Allow default full page reload
+      }
+      const href = link.getAttribute('href');
+      if (href && href !== '#' && !href.startsWith('javascript:')) {
+        e.preventDefault();
+        loadPage(href);
+      }
+    });
+  });
+
+  window.addEventListener('popstate', function(e) {
+    if (e.state && e.state.url) {
+      loadPage(e.state.url, false);
+    }
+  });
+});
+</script>
+
+<aside class="main-sidebar sidebar-dark-success elevation-4" style="background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 25%, #404040 50%, #2d2d2d 75%, #1a1a1a 100%)!important;">
+      <!-- Brand Logo -->
+      <a href="{% url 'admin_dashboard' %}" class="brand-link">
+        <img src="{% static 'image/aqua-watch2.png' %}" alt="Brand Logo" style="width: 120px; height: 80px; object-fit: contain; display: block; margin: 0 auto;">
+           
+      </a>
+
+      <!-- Sidebar -->
+      <div class="sidebar" style="color: #fff!important;">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+          <div class="image">
+           
+          </div>
+        <div class="info">
+            <a href="#" class="d-block" style="color: #fff!important;">{{ request.user.first_name }} {{ request.user.last_name }}</a>
+          </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <li class="nav-item">
+              <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.path == '/dashboard/' or request.path == '/home/' %}active{% endif %}" style="color: #fff!important;">
+                <i class="nav-icon fas fa-home" style="color: #fff!important;"></i>
+                <p style="color: #fff!important;">Home</p>
+              </a>
+            </li>
+
+            <li class="nav-item has-treeview">
+              <a href="#" class="nav-link" style="color: #fff!important;">
+                <i class="nav-icon fas fa-water" style="color: #fff!important;"></i>
+                <p style="color: #fff!important;">
+                  Water Monitoring
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview" style="background: rgba(56, 102, 194, 0.1);">
+                <li class="nav-item">
+                  <a href="{% url 'water_level_dashboard' %}" class="nav-link" style="color: #fff!important; font-size: 0.95rem; padding-left: 32px;">
+                    <i class="nav-icon fas fa-tint" style="color: #fff!important; font-size: 1rem;"></i>
+                    <p style="color: #fff!important; font-size: 0.95rem;">Water Level</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="{% url 'water_clarity_dashboard' %}" class="nav-link" style="color: #fff!important; font-size: 0.95rem; padding-left: 32px;">
+                    <i class="nav-icon fas fa-eye" style="color: #fff!important; font-size: 1rem;"></i>
+                    <p style="color: #fff!important; font-size: 0.95rem;">Water Clarity</p>
+                  </a>
+                </li>
+                <!-- Keep dropdown open when child is active -->
+                <style>
+                .nav-item.has-treeview.menu-open > .nav-treeview {
+                  display: block !important;
+                }
+                </style>
+              </ul>
+            </li>
+
+            <li class="nav-item has-treeview">
+              <a href="#" class="nav-link" style="color: #fff!important;">
+                <i class="nav-icon fas fa-history" style="color: #fff!important;"></i>
+                <p style="color: #fff!important;">
+                  History
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview" style="background: rgba(56, 102, 194, 0.1);">
+                <li class="nav-item">
+                  <a href="{% url 'history_clarity' %}" class="nav-link" style="color: #fff!important; font-size: 0.95rem; padding-left: 32px;">
+                    <i class="nav-icon fas fa-eye" style="color: #fff!important; font-size: 1rem;"></i>
+                    <p style="color: #fff!important; font-size: 0.95rem;">Water Clarity History</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="{% url 'history_level' %}" class="nav-link" style="color: #fff!important; font-size: 0.95rem; padding-left: 32px;">
+                    <i class="nav-icon fas fa-tint" style="color: #fff!important; font-size: 1rem;"></i>
+                    <p style="color: #fff!important; font-size: 0.95rem;">Water Level History</p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a href="{% url 'alerts_dashboard' %}" class="nav-link {% if request.path == '/alerts/' %}active{% endif %}" style="color: #fff!important;">
+                <i class="nav-icon fas fa-history" style="color: #fff!important;"></i>
+                <p style="color: #fff!important;">Alerts</p>
+              </a>
+            </li>
+            
+            
+            <!-- Add more nav-items here as needed -->
+          </ul>
+        </nav>
+        <!-- /.sidebar-menu -->
+      </div>
+      <!-- /.sidebar -->
+    </aside>

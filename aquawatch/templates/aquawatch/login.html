@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AquaWatch | Login</title>
+    <script>
+        // Force reload if user navigates back to login page (to refresh CSRF token)
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+    <script>
+        // Prevent back navigation after logout
+        if (window.history && window.history.pushState) {
+            window.history.pushState(null, '', window.location.href);
+            window.onpopstate = function () {
+                window.location.replace(window.location.href);
+            };
+        }
+    </script>
+    <link rel="icon" type="image/png" href="{% static 'image/aqua-watch.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'fontawesome-free/css/all.min.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --blue-dark: #0b3879;
+            --blue-mid: #3866c2;
+            --blue-light: #71b3ff;
+            --yellow: #ffc928;
+            --card-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow: hidden;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            height: 100vh;
+            background: radial-gradient(circle at top left, #85b8ff, #0b3f8a 65%);
+            position: relative;
+            color: #0f2155;
+        }
+
+        .bg-image-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: rgba(255, 255, 255, 0.05);
+            filter: blur(2px);
+            border-radius: 40% 60% 55% 45%;
+            z-index: 1;
+            top: -80px;
+            right: 5%;
+        }
+
+        .bg-overlay {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: rgba(255, 255, 255, 0.05);
+            filter: blur(2px);
+            border-radius: 40% 60% 55% 45%;
+            z-index: 1;
+            bottom: -80px;
+            left: 5%;
+        }
+
+        .login-layout {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(12, 32, 76, 0.15);
+            border-radius: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            box-shadow: 0 25px 60px rgba(7, 15, 40, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-panel,
+        .form-panel {
+            flex: 1 1 320px;
+            padding: 60px 50px;
+        }
+
+        .hero-panel {
+            color: #fff;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .hero-panel .logo-mark {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+            padding: 0;
+            overflow: visible;
+        }
+
+        .hero-panel .logo-mark img {
+            width: 140%;
+            height: 140%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .hero-panel h2 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 0.12rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .hero-panel h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            margin: 5px 0 10px;
+        }
+
+        .hero-panel p {
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 360px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-panel {
+            background: var(--card-bg);
+            border-radius: 26px;
+            margin: 30px;
+            box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.3);
+        }
+
+        .form-panel h3 {
+            font-weight: 600;
+            margin-bottom: 35px;
+            color: var(--blue-dark);
+            letter-spacing: 0.05em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid rgba(15, 33, 85, 0.2);
+            padding: 12px 40px 12px 0;
+            background: transparent;
+            font-size: 0.95rem;
+            color: var(--blue-dark);
+            transition: border-color 0.2s ease;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--yellow);
+        }
+
+        .input-wrapper .icon {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--blue-mid);
+            font-size: 1rem;
+        }
+
+        .form-options {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            color: #566189;
+        }
+
+        .form-options a {
+            color: var(--blue-mid);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember-me input {
+            accent-color: var(--blue-mid);
+        }
+
+        .login-btn {
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffd452, var(--yellow));
+            color: #1b1b1b;
+            font-weight: 600;
+            padding: 12px 0;
+            box-shadow: 0 15px 25px rgba(255, 193, 7, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 20px 35px rgba(255, 193, 7, 0.45);
+        }
+
+        @media (max-width: 992px) {
+            .auth-container {
+                border-radius: 20px;
+            }
+
+            .hero-panel,
+            .form-panel {
+                padding: 40px 30px;
+            }
+
+            .form-panel {
+                margin: 0;
+                border-radius: 0 0 20px 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-panel h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-panel p {
+                font-size: 0.9rem;
+            }
+        }
+
+        .alerts {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-image-overlay" style='background-image: url("{% static 'image/bg.png' %}");'></div>
+    <div class="bg-overlay"></div>
+    <div class="login-layout">
+        <div class="auth-container">
+            <section class="hero-panel">
+                <div class="logo-mark">
+                    <img src="{% static 'image/aqua-watch.png' %}" alt="AquaWatch logo">
+                </div>
+                <div>
+                    <h2>Welcome to</h2>
+                    <h1>AquaWatch</h1>
+                    <p>A web-controlled Arduino system for water level and clarity detection.</p>
+                </div>
+            </section>
+            <section class="form-panel">
+                <h3>Admin Login</h3>
+                <div class="alerts">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="input-wrapper">
+                        <label for="username" class="visually-hidden">Email</label>
+                        <input type="text" id="username" name="username" placeholder="Username" required>
+                        <span class="icon"><i class="fas fa-user"></i></span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="password" class="visually-hidden">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Password" required>
+                        <span class="icon"><i class="fas fa-lock"></i></span>
+                    </div>
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+            </section>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

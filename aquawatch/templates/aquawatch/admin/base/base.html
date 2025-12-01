@@ -1,0 +1,250 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Auto-refresh the page every 30 seconds -->
+  <meta http-equiv="refresh" content="30">
+  
+  {% block page_head %}
+  <title>{% block page_title_tag %}Admin Dashboard{% endblock page_title_tag %}</title>
+  <link rel="icon" type="image/png" href="{% static 'image/aqua-watch.png' %}">
+  {% endblock page_head %}
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="{% static "fontawesome-free/css/all.min.css" %}">
+
+  <!-- Bootstrap 4 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+
+  <!-- Tempusdominus Bbootstrap 4 -->
+  <link rel="stylesheet" href="{% static 'tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css' %}">
+  <!-- iCheck -->
+  <link rel="stylesheet" href="{% static "icheck-bootstrap/icheck-bootstrap.min.css" %}">
+  <!-- JQVMap -->
+  <link rel="stylesheet" href="{% static "jqvmap/jqvmap.min.css" %}">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="{% static 'dist/css/adminlte.min.css'  %}">
+  <!-- overlayScrollbars -->
+  <link rel="stylesheet" href="{% static "overlayScrollbars/css/OverlayScrollbars.min.css" %}">
+
+  <!-- summernote -->
+  <link rel="stylesheet" href="{% static "summernote/summernote-bs4.css" %}">
+
+    {% comment %} For Custom CSS {% endcomment %}
+
+    {% block custom_css %}
+   
+   
+    {% endblock custom_css %}
+
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+
+  <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+      <!-- Left navbar links -->
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ml-auto">
+      
+      <!-- Notifications Dropdown Menu -->
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#" aria-expanded="false">
+          <i class="fas fa-cog"></i>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" style="left: inherit; right: 0px;">
+          
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item">
+            <i class="fas fa-user-edit mr-2"></i> Update Profile
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="{% url 'logout' %}" class="dropdown-item">
+            <i class="fas fa-power-off mr-2"></i> Logout
+          </a>
+          <div class="dropdown-divider"></div>
+        </div>
+      </li>
+    </ul>
+
+    </nav>
+    <!-- /.navbar -->
+
+    <!-- Main Sidebar Container -->
+    {% include 'aquawatch/admin/base/sidebar.html' with user=user id=id %}
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+
+    <!-- Content Header (Page header) -->
+      <div class="content-header">
+        <div class="container-fluid">
+          <div class="row mb-2">
+            <div class="col-sm-6">
+              <h1 class="m-0 text-dark">
+                {% block page_title %}
+                {% endblock page_title %}
+              </h1>
+            </div><!-- /.col -->
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+              </ol>
+            </div><!-- /.col -->
+          </div><!-- /.row -->
+        </div><!-- /.container-fluid -->
+      </div>
+      <!-- /.content-header -->
+
+      <!-- Main content -->
+      {% block main_content %}
+      {% endblock main_content %}
+      <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
+    {% include 'aquawatch/admin/base/footer.html' %}
+
+    
+  </div>
+  <!-- ./wrapper -->
+
+
+<!-- jQuery -->
+<script src="{% static "jquery/jquery.min.js"  %}"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{% static "jquery-ui/jquery-ui.min.js"  %}"></script>
+<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+<script>
+  $.widget.bridge('uibutton', $.ui.button)
+</script>
+<!-- Bootstrap 4 -->
+<script src="{% static "bootstrap/js/bootstrap.bundle.min.js"  %}"></script>
+<!-- ChartJS -->
+<script src="{% static "chart.js/Chart.min.js"  %}"></script>
+<!-- Sparkline -->
+{% block extra_scripts %}
+<script src="{% static "sparklines/sparkline.js"  %}"></script>
+<!-- JQVMap -->
+<script src="{% static "jqvmap/jquery.vmap.min.js"  %}"></script>
+<script src="{% static "jqvmap/maps/jquery.vmap.usa.js"  %}"></script>
+<!-- jQuery Knob Chart -->
+<script src="{% static "jquery-knob/jquery.knob.min.js"  %}"></script>
+<!-- daterangepicker -->
+<script src="{% static "moment/moment.min.js"  %}"></script>
+<script src="{% static "daterangepicker/daterangepicker.js"  %}"></script>
+<!-- Tempusdominus Bootstrap 4 -->
+<script src="{% static "tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"  %}"></script>
+<!-- Summernote -->
+<script src="{% static "summernote/summernote-bs4.min.js"  %}"></script>
+<!-- overlayScrollbars -->
+<script src="{% static "overlayScrollbars/js/jquery.overlayScrollbars.min.js"  %}"></script>
+<!-- AdminLTE App -->
+<script src="{% static 'dist/js/adminlte.js'  %}"></script>
+{% endblock extra_scripts %}
+
+{% comment %} For Custom JS {% endcomment %}
+{% block custom_js %}
+<script>
+  // Global page initialization function called after loading new content dynamically
+  window.pageInit = function() {
+    // Initialize DataTable on historyTable if it exists and not already initialized
+    const historyTable = document.querySelector('#historyTable');
+    if (historyTable && !$.fn.dataTable.isDataTable('#historyTable')) {
+      window.historyDataTable = $('#historyTable').DataTable({
+        order: [[0, 'desc']],
+        pageLength: 10,
+        responsive: true,
+        autoWidth: false,
+        language: {
+          search: "Search logs:",
+          lengthMenu: "Show _MENU_ logs per page",
+          info: "Showing _START_ to _END_ of _TOTAL_ logs",
+          infoEmpty: "No logs available",
+          infoFiltered: "(filtered from _MAX_ total logs)"
+        }
+      });
+
+      // Load data after DataTable init
+      fetch('/api/history-logs/')
+        .then(response => response.json())
+        .then(data => {
+          if (window.historyDataTable) {
+            window.historyDataTable.clear();
+            data.logs.forEach(log => {
+              const statusClass = log.level < 20 ? 'critical' : (log.level < 40 ? 'warning' : 'normal');
+              const statusText = log.level < 20 ? 'Critical' : (log.level < 40 ? 'Warning' : 'Normal');
+              const date = new Date(log.timestamp);
+              const formattedDate = date.toLocaleString('en-US', {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              });
+              window.historyDataTable.row.add([
+                formattedDate,
+                log.level.toFixed(2),
+                log.turbidity.toFixed(1),
+                `<span class="status-badge ${statusClass}">${statusText}</span>`
+              ]);
+            });
+            window.historyDataTable.draw();
+          }
+        });
+    }
+
+    // Initialize Water Level Dashboard if on that page
+    if (document.querySelector('#waterLevelChart')) {
+      if (!window.waterLevelInitialized) {
+        // Clear any existing initialization flags to ensure clean restart
+        window.waterLevelInitialized = false;
+      }
+      if (typeof initChart === 'function' && typeof initDataTable === 'function' && typeof loadWaterLevelData === 'function') {
+        initChart();
+        initDataTable();
+        loadWaterLevelData(24);
+        window.waterLevelInitialized = true;
+      }
+    }
+
+    // Initialize Water Clarity Dashboard if on that page
+    if (document.querySelector('#waterClarityChart')) {
+      if (!window.waterClarityInitialized) {
+        // Clear any existing initialization flags to ensure clean restart
+        window.waterClarityInitialized = false;
+      }
+      if (typeof initChart === 'function' && typeof initDataTable === 'function' && typeof loadWaterClarityData === 'function') {
+        initChart();
+        initDataTable();
+        loadWaterClarityData(24);
+        window.waterClarityInitialized = true;
+      }
+    }
+
+    // Fix homepage cards layout after dynamic page load
+    const statsGrid = document.querySelector('.stats-grid');
+    if (statsGrid) {
+      // Force reflow to fix possible CSS grid issues after dynamic load
+      statsGrid.style.display = 'none';
+      void statsGrid.offsetHeight;  // Trigger reflow
+      statsGrid.style.display = 'grid';
+    }
+  };
+
+  // Run pageInit on initial full page load
+  document.addEventListener('DOMContentLoaded', function() {
+    window.pageInit();
+  });
+</script>
+{% endblock custom_js %}
+
+</body>
+</html>

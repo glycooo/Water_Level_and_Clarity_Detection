@@ -1,0 +1,100 @@
+{% extends 'aquawatch/admin/base/base.html' %}
+{% load static %}
+
+{% block page_title_tag %}
+Water Level History
+{% endblock page_title_tag %}
+
+{% block page_title %}
+Water Level History
+{% endblock page_title %}
+
+{% block custom_css %}
+<link rel="stylesheet" href="{% static 'datatables-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'datatables-responsive/css/responsive.bootstrap4.min.css' %}">
+<style>
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+.status-normal {
+  background-color: #28a745;
+  color: white;
+}
+.status-warning {
+  background-color: #ffc107;
+  color: black;
+}
+.status-critical {
+  background-color: #dc3545;
+  color: white;
+}
+</style>
+{% endblock custom_css %}
+
+{% block main_content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Water Level Readings History</h3>
+        </div>
+        <div class="card-body">
+          <table id="levelHistoryTable" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Water Level (%)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reading in readings %}
+              <tr>
+                <td>{{ reading.timestamp|date:"M d, Y H:i" }}</td>
+                <td>{{ reading.level|floatformat:1 }}</td>
+                <td>
+                  {% if reading.level >= 50 %}
+                    <span class="status-badge status-normal">Normal</span>
+                  {% elif reading.level >= 20 %}
+                    <span class="status-badge status-warning">Warning</span>
+                  {% else %}
+                    <span class="status-badge status-critical">Critical</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}
+
+{% block custom_js %}
+<script src="{% static 'datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'datatables-responsive/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'datatables-responsive/js/responsive.bootstrap4.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+  $('#levelHistoryTable').DataTable({
+    order: [[0, 'desc']],
+    pageLength: 25,
+    responsive: true,
+    language: {
+      search: "Search readings:",
+      lengthMenu: "Show _MENU_ readings per page",
+      info: "Showing _START_ to _END_ of _TOTAL_ readings",
+      infoEmpty: "No readings available",
+      infoFiltered: "(filtered from _MAX_ total readings)"
+    }
+  });
+});
+</script>
+{% endblock custom_js %}
